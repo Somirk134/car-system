@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.car.mapper.MaintenanceRecordMapper">
+
+    <resultMap id="MaintenanceRecordWithDetailsMap" type="com.car.entity.MaintenanceRecord">
+        <id column="id" property="id"/>
+        <result column="vehicle_id" property="vehicleId"/>
+        <result column="customer_id" property="customerId"/>
+        <result column="maintenance_date" property="maintenanceDate"/>
+        <result column="maintenance_type" property="maintenanceType"/>
+        <result column="maintenance_items" property="maintenanceItems"/>
+        <result column="mileage" property="mileage"/>
+        <result column="cost" property="cost"/>
+        <result column="operator" property="operator"/>
+        <result column="remark" property="remark"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="plate_number" property="plateNumber"/>
+        <result column="customer_name" property="customerName"/>
+    </resultMap>
+
+    <select id="selectRecordPageWithDetails" resultMap="MaintenanceRecordWithDetailsMap">
+        SELECT mr.*, v.plate_number, c.name as customer_name
+        FROM maintenance_record mr
+        LEFT JOIN vehicle v ON mr.vehicle_id = v.id
+        LEFT JOIN customer c ON mr.customer_id = c.id
+        WHERE mr.deleted = 0
+        <if test="keyword != null and keyword != ''">
+            AND (
+                v.plate_number LIKE CONCAT('%', #{keyword}, '%')
+                OR c.name LIKE CONCAT('%', #{keyword}, '%')
+                OR mr.maintenance_type LIKE CONCAT('%', #{keyword}, '%')
+            )
+        </if>
+        <if test="startTime != null and startTime != ''">
+            AND mr.maintenance_date &gt;= #{startTime}
+        </if>
+        <if test="endTime != null and endTime != ''">
+            AND mr.maintenance_date &lt;= #{endTime}
+        </if>
+        ORDER BY mr.maintenance_date DESC
+    </select>
+
+    <select id="selectMonthlyStatistics" resultType="map">
+        SELECT
+            DATE_FORMAT(maintenance_date, '%Y-%m') as month,
+            COUNT(*) as count,
+            SUM(cost) as total_cost
+        FROM maintenance_record
+        WHERE deleted = 0
+            AND maintenance_date &gt;= DATE_SUB(CURDATE(), INTERVAL #{months} MONTH)
+        GROUP BY DATE_FORMAT(maintenance_date, '%Y-%m')
+        ORDER BY month ASC
+    </select>
+
+</mapper>
+

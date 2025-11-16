@@ -1,0 +1,17 @@
+# 编译输出
+target/
+dist/
+node_modules/
+
+# 日志文件
+*.log
+
+# IDE配置
+.idea/
+.vscode/
+*.iml
+.DS_Store
+
+# 系统文件
+Thumbs.db
+

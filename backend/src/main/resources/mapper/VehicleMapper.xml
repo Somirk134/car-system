@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.car.mapper.VehicleMapper">
+
+    <resultMap id="VehicleWithCustomerMap" type="com.car.entity.Vehicle">
+        <id column="id" property="id"/>
+        <result column="customer_id" property="customerId"/>
+        <result column="plate_number" property="plateNumber"/>
+        <result column="brand" property="brand"/>
+        <result column="model" property="model"/>
+        <result column="color" property="color"/>
+        <result column="vin" property="vin"/>
+        <result column="engine_number" property="engineNumber"/>
+        <result column="purchase_date" property="purchaseDate"/>
+        <result column="mileage" property="mileage"/>
+        <result column="remark" property="remark"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="customer_name" property="customerName"/>
+        <result column="customer_phone" property="customerPhone"/>
+    </resultMap>
+
+    <select id="selectVehiclePageWithCustomer" resultMap="VehicleWithCustomerMap">
+        SELECT v.*, c.name as customer_name, c.phone as customer_phone
+        FROM vehicle v
+        LEFT JOIN customer c ON v.customer_id = c.id
+        WHERE v.deleted = 0
+        <if test="keyword != null and keyword != ''">
+            AND (
+                v.plate_number LIKE CONCAT('%', #{keyword}, '%')
+                OR v.brand LIKE CONCAT('%', #{keyword}, '%')
+                OR v.model LIKE CONCAT('%', #{keyword}, '%')
+                OR c.name LIKE CONCAT('%', #{keyword}, '%')
+                OR c.phone LIKE CONCAT('%', #{keyword}, '%')
+            )
+        </if>
+        ORDER BY v.create_time DESC
+    </select>
+
+</mapper>
+
